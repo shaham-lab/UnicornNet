@@ -1,0 +1,46 @@
+# All-Age-Faces (AAF) age estimation (6 age groups)
+# Settings of the runs reported in the paper. Run: python train.py --config configs/aaf.yaml
+
+# Method (unicornnet/models.py) and dataset module (unicornnet/lightning_modules.py)
+method: UNIORD                  # UnicornNet
+dataset: AAF
+
+# Data
+data_root: data/aaf/aligned_faces # the "aligned faces" folder, e.g. 00001A02.jpg
+data_splits: 5                  # number of trials, with seeds 0, 1, ...
+data_folds: 1
+num_classes: 6
+
+# UnicornNet head and OT loss
+ordinal_input_dim: 1000         # backbone output size
+dist_func: Normal
+min_sigma: 0.1
+bins_limit: 1.0
+ot_cost: linear                 # cost |i-j|/k, or quadratic
+
+# Phase 1: training
+max_epochs: 100
+train_batch_size: 64
+val_batch_size: 64
+test_batch_size: 1
+lr: 1e-4
+lr_sched: '100,300'             # no decay within max_epochs
+gamma: 0.1                      # learning-rate decay factor
+wd: 1e-3
+checkpoint_on: val_loss
+check_val_every_n_epoch: 1
+accelerator: gpu
+devices: 1
+train_workers: 8
+val_workers: 8
+test_workers: 4
+
+# Phase 2: calibration
+sigma_scaling: true             # refit the scale head (the paper's method)
+temperature_scaling: false      # temperature scaling, for method=UNIORDTempScale
+criterion: mse                  # Brier score (or ce for cross-entropy)
+scaling_epochs: 100
+sigma_scaling_dim: 150
+sigma_scaling_wd: 1e-3
+
+output_dir: results/aaf

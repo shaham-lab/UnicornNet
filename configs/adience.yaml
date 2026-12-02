@@ -1,0 +1,47 @@
+# Adience age estimation (8 age groups, the 5 official folds)
+# Settings of the runs reported in the paper. Run: python train.py --config configs/adience.yaml
+
+# Method (unicornnet/models.py) and dataset module (unicornnet/lightning_modules.py)
+method: UNIORD                  # UnicornNet
+dataset: Adience
+
+# Data
+data_root: data/adience/aligned # Adience aligned faces
+folds_dir: splits/adience       # fold lists (included)
+data_splits: 1                  # number of trials, with seeds 0, 1, ...
+data_folds: 5                   # official folds per trial (Adience)
+num_classes: 8
+
+# UnicornNet head and OT loss
+ordinal_input_dim: 1000         # backbone output size
+dist_func: Normal
+min_sigma: 0.1
+bins_limit: 1.0
+ot_cost: linear                 # cost |i-j|/k, or quadratic
+
+# Phase 1: training
+max_epochs: 100
+train_batch_size: 64
+val_batch_size: 64
+test_batch_size: 64
+lr: 1e-4
+lr_sched: '40'                  # decay at epoch 40
+gamma: 0.1                      # learning-rate decay factor
+wd: 1e-5
+checkpoint_on: val_loss
+check_val_every_n_epoch: 10
+accelerator: gpu
+devices: 1
+train_workers: 8
+val_workers: 8
+test_workers: 4
+
+# Phase 2: calibration
+sigma_scaling: true             # refit the scale head (the paper's method)
+temperature_scaling: false      # temperature scaling, for method=UNIORDTempScale
+criterion: mse                  # Brier score (or ce for cross-entropy)
+scaling_epochs: 100
+sigma_scaling_dim: 250
+sigma_scaling_wd: 0.1
+
+output_dir: results/adience
