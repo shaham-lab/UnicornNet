@@ -1,4 +1,4 @@
-<h1 align="center">UnicornNet</h1>
+<h1 align="center">🦄 UnicornNet</h1>
 
 <p align="center">
   <b>Unimodal, Calibrated, and Order-Aware: A Deep Architecture for Reliable Ordinal Regression</b><br>
