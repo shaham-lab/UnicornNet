@@ -38,7 +38,6 @@ test_workers: 4
 # Phase 2: calibration
 sigma_scaling: true             # refit the scale head (the paper's method)
 temperature_scaling: false      # temperature scaling, for method=UNIORDTempScale
-criterion: mse                  # Brier score (or ce for cross-entropy)
 scaling_epochs: 100
 sigma_scaling_dim: 50
 sigma_scaling_wd: 1e-3

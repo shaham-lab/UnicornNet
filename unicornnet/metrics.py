@@ -122,8 +122,8 @@ class ECE(Metric):
         self.num_of_bins = num_of_bins
 
     def update(self, pred: torch.Tensor, target: torch.Tensor):
-        self.preds = torch.cat((self.preds, pred))
-        self.target = torch.cat((self.target, target))
+        self.preds = torch.cat((self.preds.to(pred.device), pred))
+        self.target = torch.cat((self.target.to(target.device), target))
 
     def compute(self):
         return MulticlassCalibrationError(num_classes=self.preds.shape[1], n_bins=self.num_of_bins)(self.preds, self.target)

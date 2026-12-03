@@ -76,7 +76,7 @@ class BaseModule(pl.LightningModule):
     def forward(self, x, get_outputs=False):
         x = self.backbone_model(x)
         x = self.transition_layer(x)
-        # get_outputs=True returns (probabilities, mu, sigma) from the UnicornNet head (used in Phase 2)
+        # get_outputs=True returns (probabilities, mu, sigma) from the UnicornNet head
         return self.output_layers(x, get_outputs=True) if get_outputs else self.output_layers(x)
 
     def build_data_loader(self, task):

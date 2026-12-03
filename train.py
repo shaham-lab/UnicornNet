@@ -62,15 +62,15 @@ def run(config):
             trainer.fit(model)
             print(f"Phase 1 took {(time.time() - start_time) / 60:.1f} minutes")
 
-            # Lightning leaves the model in training mode after fit. Phase 2 runs in eval mode, so the
-            # BatchNorm statistics of the backbone stay fixed and the predicted classes do not change.
-            model.eval()
+            # Lightning leaves the model in training mode, on the CPU, after fit. Phase 2 runs in eval mode, so
+            # the BatchNorm statistics of the backbone stay fixed and the predicted classes do not change.
+            model.cuda().eval()
 
             # Phase 2: post-hoc calibration
             if config.temperature_scaling:
                 if not hasattr(model, 'set_temperature'):
                     raise ValueError("temperature_scaling is implemented for method=UNIORDTempScale only.")
-                scaled_model = ModelWithTemperature(model, num_classes=config.num_classes, criterion=config.criterion)
+                scaled_model = ModelWithTemperature(model, num_classes=config.num_classes)
                 scaled_model.set_temperature(model.val_dataloader())
                 model.set_temperature(scaled_model.temperature)
             elif config.sigma_scaling:
@@ -78,7 +78,9 @@ def run(config):
                     raise ValueError(f"sigma_scaling needs the UnicornNet head, which {config.method} does not "
                                      f"have. Run it with sigma_scaling=false.")
                 start_time = time.time()
-                sigma_scaling(model, config)
+                sigma_scaling(model, model.output_layers, model.train_dataloader(), model.val_dataloader(),
+                              hidden_dim=config.sigma_scaling_dim, epochs=config.scaling_epochs, lr=config.lr,
+                              weight_decay=config.sigma_scaling_wd)
                 print(f"Phase 2 took {(time.time() - start_time) / 60:.1f} minutes")
 
             # The test uses the weights at the end of training (and calibration)
