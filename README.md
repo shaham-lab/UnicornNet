@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://openreview.net/forum?id=jtCnSIJ3r5"><img src="https://img.shields.io/badge/paper-TMLR%202026-blue" alt="Paper on OpenReview"></a>
+  <a href="https://arxiv.org/abs/2612.05653"><img src="https://img.shields.io/badge/arXiv-2612.05653-b31b1b" alt="arXiv"></a>
 </p>
 
 <picture>
